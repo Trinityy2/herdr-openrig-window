@@ -1,0 +1,156 @@
+{
+  "id": "root",
+  "type": "row",
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    18
+  ],
+  "theme": "openrig",
+  "ui_font": "Helvetica Neue",
+  "font": "JetBrains Mono",
+  "font_size": 13,
+  "background": "canvas",
+  "terminal_padding": [
+    12,
+    10
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border"
+  },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "block",
+      "size": {
+        "px": 76
+      },
+      "background": "chrome",
+      "window_drag": true,
+      "content": {
+        "mod": "openrig",
+        "props": {
+          "part": "rail",
+          "daemon": "http://127.0.0.1:7433",
+          "person": "",
+          "personName": ""
+        }
+      }
+    },
+    {
+      "id": "or-body",
+      "type": "column",
+      "resizable": false,
+      "divider": {
+        "width": 1,
+        "color": "border"
+      },
+      "children": [
+        {
+          "id": "or-top",
+          "type": "block",
+          "size": {
+            "px": 52
+          },
+          "window_drag": true,
+          "background": "chrome",
+          "content": {
+            "mod": "openrig",
+            "props": {
+              "part": "top",
+              "daemon": "http://127.0.0.1:7433",
+              "person": "",
+              "personName": ""
+            }
+          }
+        },
+        {
+          "id": "or-main",
+          "type": "stack",
+          "active": "needs",
+          "children": [
+            {
+              "id": "needs",
+              "type": "block",
+              "content": {
+                "mod": "openrig",
+                "props": {
+                  "part": "needs",
+                  "daemon": "http://127.0.0.1:7433",
+                  "person": "",
+                  "personName": ""
+                }
+              }
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "content": {
+                "mod": "openrig",
+                "props": {
+                  "part": "agents",
+                  "daemon": "http://127.0.0.1:7433",
+                  "person": "",
+                  "personName": ""
+                }
+              }
+            },
+            {
+              "id": "work",
+              "type": "block",
+              "content": {
+                "mod": "openrig",
+                "props": {
+                  "part": "work",
+                  "daemon": "http://127.0.0.1:7433",
+                  "person": "",
+                  "personName": ""
+                }
+              }
+            },
+            {
+              "id": "terminals",
+              "type": "column",
+              "resizable": false,
+              "children": [
+                {
+                  "id": "tabs",
+                  "type": "block",
+                  "size": {
+                    "px": 42
+                  },
+                  "content": {
+                    "mod": "tabs"
+                  }
+                },
+                {
+                  "id": "main",
+                  "type": "block",
+                  "padding": 8,
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 8,
+                      "radius": 8,
+                      "background": "background",
+                      "lone": true,
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "border"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

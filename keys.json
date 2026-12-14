@@ -1,0 +1,12 @@
+{
+  "layout:openrig": {
+    "ctrl-j": "openrig.next",
+    "ctrl-k": "openrig.prev",
+    "ctrl-enter": "openrig.pick",
+    "ctrl-o": "openrig.open",
+    "ctrl-1": {"command": "layout.select", "args": {"stack": "or-main", "child": "needs"}},
+    "ctrl-2": {"command": "layout.select", "args": {"stack": "or-main", "child": "agents"}},
+    "ctrl-3": {"command": "layout.select", "args": {"stack": "or-main", "child": "work"}},
+    "ctrl-4": {"command": "layout.select", "args": {"stack": "or-main", "child": "terminals"}}
+  }
+}
