@@ -1,8 +1,8 @@
-# OpenRig
+# OpenRig (Tomo)
 
-Your OpenRig agent team in the Herdr window. A left rail switches between **Needs you** (what your agents are asking you, answered in place), **Agents** (who's working, who's idle, one click to open any agent's terminal), **Work** (what's in progress and what finished, with results) and **Terminals** (Herdr's own tabs). It reads your local OpenRig daemon live, records your answers there, and badges the Dock when an agent needs you.
+Your OpenRig agent team in the Herdr window. A left rail switches between **Needs you** (what your agents are asking you, answered in place), **Agents** (who's working, who's idle, one click to open any agent's terminal), **Work** (what's in progress and what finished, with results) and **Terminals** (Herdr's own tabs). It reads your local OpenRig daemon live, records your answers there, and badges the Dock when an agent needs you. A footer shows what's left of your AI limits and how much CPU and memory Herdr uses.
 
-![OpenRig](preview.png)
+![OpenRig (Tomo)](preview.png)
 
 ## What you see
 
@@ -22,6 +22,9 @@ Your OpenRig agent team in the Herdr window. A left rail switches between **Need
   - **Agents that joined from Rex or Herdr** sit in their own group, marked "Activity unknown · Runs elsewhere".
   - **OpenRig's own agents** fold into one quiet line at the foot.
 - **Work:** "In progress · N", then "Done · latest N". Each row shows the task, who asked whom (or "<agent>'s own task"), the result once for finished work, a state chip (Needs you, In progress, Waiting, Done), with people shown by name rather than by handle and how long ago.
+- **Footer, 32 px, `chrome`, under every place** (right of the rail), JetBrains Mono 11 px, 16 px side padding.
+  - **Left, AI usage:** CLAUDE (`#d97757`), CODEX (`#89b4fa`) and OPENRTR (`#8b8ef5`). Each has a 32 x 3 px bar per limit showing what's left, and the lowest limit's percent. A 2 px yellow line under the name and bars shows the time left in the week. A provider with no limits to show is left out.
+  - **Right:** TOTAL, TERMINALS and HERDR, each with CPU (percent of one core) and memory, then the palette key and "commands". 1 x 12 px lines separate them.
 
 ## How it behaves
 
@@ -29,14 +32,17 @@ Your OpenRig agent team in the Herdr window. A left rail switches between **Need
 - **Clicking an option, Approve or Send** records the answer through the daemon at once, and the asking agent gets your words. "Sending…" shows while it records. If it fails, the card says why and keeps your words.
 - **Clicking an agent** opens its terminal as a Herdr tab, in a space called "OpenRig", running the agent's own tmux attach, and switches to Terminals. Clicking again returns to that tab.
 - **Clicking a work row** goes to Needs you if it's yours, or otherwise opens that agent's terminal.
-- **Keys** (`keys.json`, section `layout:openrig`): ctrl-j / ctrl-k move an orange selection through asks or agents; ctrl-enter answers the selected ask with its recommended option (or Approve); ctrl-o opens the selected agent's terminal; ctrl-1 to ctrl-4 switch places. The mod reads them with `nextCommand()` as `openrig.next|prev|pick|open`.
+- **The footer's colours:** a limit turns `ansi3` at 25% left or less and `blocked` at 10% or less.
+- **Clicking the AI usage** opens a 380 px popup with every limit, its percent and when it resets. Esc closes it. Hovering over the memory figures explains them.
+- **In a narrow window** the footer drops the palette hint first, then HERDR and TERMINALS, then the providers with the most left.
+- **Keys** (`keys.json`, section `layout:openrig-tomo`): ctrl-j / ctrl-k move an orange selection through asks or agents; ctrl-enter answers the selected ask with its recommended option (or Approve); ctrl-o opens the selected agent's terminal; ctrl-1 to ctrl-4 switch places. The mod reads them with `nextCommand()` as `openrig.next|prev|pick|open`.
 - **Filters** (Everyone, Needs you, Working, Idle, Activity unknown; Everything, Needs you) appear only from 10 items.
 
 ## Built from
 
-- **The layout** `layouts/openrig.json`: a `row` with `titlebar: "none"`, theme `openrig`, `Helvetica Neue` UI and `JetBrains Mono` terminal fonts.
+- **The layout** `layouts/openrig-tomo.json`: a `row` with `titlebar: "none"`, theme `openrig`, `Helvetica Neue` UI and `JetBrains Mono` terminal fonts.
   - **The rail block,** 76 px, with the id `sidebar` (Herdr's tabs bar then knows the window buttons sit over the rail and starts flush): mod `openrig` with props `{part: "rail"}`.
-  - **A column:** the top block (52 px, `{part: "top"}`), then a `stack` with id `or-main` and the children `needs`, `agents`, `work` (mod `openrig` with `part` set to each) and `terminals` (Herdr's own tabs and panes).
+  - **A column:** the top block (52 px, `{part: "top"}`), then a `stack` with id `or-main` and the children `needs`, `agents`, `work` (mod `openrig` with `part` set to each) and `terminals` (mod `openrig-tabs` over Herdr's own panes), then the footer (32 px, mod `openrig-status`, props `{machine: false, background: "chrome"}`).
   - **Every `openrig` block** carries `{daemon, person, personName}`.
 - **The theme** `themes/openrig.json`: OpenRig's colours (`#111210` canvas, `#191b18` surface, `#ff943d` accent, `#e2c27a` blocked).
 - **The mod** `mods/openrig/main.js`: one View whose `part` prop picks what it draws.
@@ -44,6 +50,11 @@ Your OpenRig agent team in the Herdr window. A left rail switches between **Need
   - **Commands:** `layout.select`, `tab.select`, `tab.new`, `space.new`.
   - **Network:** it **reaches the network** (only the daemon URL in props). Reads: `/api/ps`, `/api/rigs/:id/nodes`, `/api/attention?view=<person>&kind=action`, `/api/queue/:id`, `/api/queue/list`. Its one write is `POST /api/mission-control/action`.
   - **It runs programs** only as Herdr terminals (`sh -c "exec <tmux attach>"`). It doesn't `exec`.
+- **The tab bar** `mods/openrig-tabs`: Herdr's `tabs` mod without the Files and Changes buttons and the side-panel code behind them.
+- **The footer** `mods/openrig-status`: `main.js` draws it, `procs.js` reads `ps` and `sample`, `usage.js` reads the limits, and `strip.js` and `limits.js` turn them into bars.
+  - **It reaches the network:** `api.anthropic.com` and `openrouter.ai`, each only with its own login.
+  - **It runs programs:** `ps`, `sample`, `sysctl`, `security` (Claude Code's Keychain item), `codex app-server` and `zsh`.
+  - **It reads and writes** `data/vitals-usage.json` in Herdr's home, so a restart doesn't ask the providers again.
 - **Icons:** Lucide (`bell`, `bot`, `list-checks`, `terminal`, `chevron-right`, `x`) and OpenRig's app icon and wordmark, in `mods/openrig/icons/`.
 
 ## Watch out
@@ -51,13 +62,17 @@ Your OpenRig agent team in the Herdr window. A left rail switches between **Need
 - **Answer inputs (`InputState`)** must be made in `init` or in an event or timer handler, never in `render`. The mod makes one per ask on each poll.
 - **Long lines don't truncate** inside a scrolling column; the mod clips text itself (90 and 105 characters).
 - **A fresh Herdr home shows the welcome tour** over any layout until the person clicks through it.
+- **The AI usage can take a couple of minutes** to appear after a layout switch: a read that never answers is given up after 2 minutes.
+- **The footer shows real account limits,** so use made-up data for a public screenshot.
 - **It needs an OpenRig daemon** (0.7.32 tested) at the props URL, and a registered OpenRig person for Needs you. Without a person, Needs you says so.
 - **Terminals open through the agent's own tmux attach,** on the machine the daemon runs on. Agents attached from Rex or Herdr have no tmux session here, so they don't open.
 
 ## Done when
 
-- `herdr-app check mods/openrig` passes, and `herdr-app status` shows no errors with the layout on.
+- `herdr-app check` passes for `mods/openrig`, `mods/openrig-tabs` and `mods/openrig-status`, and `herdr-app status` shows no errors with the layout on.
 - With an ask waiting for the person, Needs you shows it with its options. Clicking one makes the card show "Answered", and the daemon's row is `done` with a reply row to the asking agent.
 - Typing in a To do card's reply line and pressing Send records those words, which reach the agent as a reply row.
 - Clicking a running agent opens a tab named after it in the "OpenRig" space, showing that agent's live terminal.
 - Work shows In progress and Done, and a finished row shows its result.
+- The tab bar has no Files or Changes button.
+- The footer shows memory within a few seconds, and AI usage for each signed-in provider within about two minutes.

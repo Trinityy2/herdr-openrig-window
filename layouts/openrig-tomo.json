@@ -1,6 +1,7 @@
 {
   "id": "root",
   "type": "row",
+  "title": "OpenRig (Tomo)",
   "titlebar": "none",
   "traffic_lights": [
     14,
@@ -121,7 +122,7 @@
                     "px": 42
                   },
                   "content": {
-                    "mod": "tabs"
+                    "mod": "openrig-tabs"
                   }
                 },
                 {
@@ -149,6 +150,21 @@
               ]
             }
           ]
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "size": {
+            "px": 32
+          },
+          "background": "chrome",
+          "content": {
+            "mod": "openrig-status",
+            "props": {
+              "machine": false,
+              "background": "chrome"
+            }
+          }
         }
       ]
     }

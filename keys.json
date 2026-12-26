@@ -1,5 +1,5 @@
 {
-  "layout:openrig": {
+  "layout:openrig-tomo": {
     "ctrl-j": "openrig.next",
     "ctrl-k": "openrig.prev",
     "ctrl-enter": "openrig.pick",
